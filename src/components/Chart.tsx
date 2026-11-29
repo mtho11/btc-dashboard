@@ -203,7 +203,7 @@ export default function Chart({ data, ma50, ma200d, ma200w, deathCrosses, golden
       priceScaleId: 'left',
     })
 
-    // Light band along the bottom of the chart: green while the 50D MA is above the 200D MA (bull), red while below (bear).
+    // Light band along the bottom of the chart: green while the close is above the 50D MA, red while below.
     const regimeSeries = chart.addSeries(HistogramSeries, {
       priceLineVisible: false,
       lastValueVisible: false,
@@ -293,12 +293,13 @@ export default function Chart({ data, ma50, ma200d, ma200w, deathCrosses, golden
     ma200dRef.current.setData(ma200d.map((d) => ({ time: d.time as Time, value: d.value })))
     ma200wRef.current.setData(ma200w.map((d) => ({ time: d.time as Time, value: d.value })))
     if (regimeRef.current) {
-      const ma200dByTime = new Map(ma200d.map((p) => [p.time, p.value]))
+      // Green while the close is at or above the 50D MA, red while below.
+      const ma50ByTime = new Map(ma50.map((p) => [p.time, p.value]))
       regimeRef.current.setData(
-        ma50.flatMap((p) => {
-          const slow = ma200dByTime.get(p.time)
-          if (slow === undefined) return []
-          return [{ time: p.time as Time, value: 1, color: p.value >= slow ? 'rgba(34,197,94,0.22)' : 'rgba(239,68,68,0.22)' }]
+        data.flatMap((p) => {
+          const avg = ma50ByTime.get(p.time)
+          if (avg === undefined) return []
+          return [{ time: p.time as Time, value: 1, color: p.close >= avg ? 'rgba(34,197,94,0.22)' : 'rgba(239,68,68,0.22)' }]
         })
       )
     }
